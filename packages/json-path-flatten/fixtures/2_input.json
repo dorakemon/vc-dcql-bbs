@@ -1,0 +1,10 @@
+{
+  "person": {
+    "name": "Bob",
+    "age": 25,
+    "address": {
+      "city": "Tokyo",
+      "zip": "100-0001"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "/person/name": "Bob",
+  "/person/age": 25,
+  "/person/address/city": "Tokyo",
+  "/person/address/zip": "100-0001"
+}

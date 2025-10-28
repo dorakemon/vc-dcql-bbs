@@ -1,0 +1,15 @@
+[workspace]
+members = [
+    "packages/json-path-flatten",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["dorakemon <kenwaz113@ruri.waseda.jp>"]
+license = "MIT"
+
+[workspace.dependencies]
+serde = { version = "1.0.215", features = ["derive"] }
+serde_json = "1.0.133"
