@@ -44,6 +44,9 @@ mod proof;
 mod utils;
 mod vp;
 
+#[cfg(feature = "ffi")]
+pub mod ffi;
+
 // Re-export public types
 pub use dcql::{ClaimQuery, CredentialQuery, DcqlQuery, MetaQuery};
 pub use error::Error;

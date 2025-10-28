@@ -5,6 +5,9 @@ edition.workspace = true
 authors.workspace = true
 license.workspace = true
 
+[lib]
+crate-type = ["lib", "staticlib"]
+
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
@@ -17,3 +20,7 @@ chrono = { version = "0.4", features = ["serde"] }
 
 [dev-dependencies]
 serde_json.workspace = true
+
+[features]
+default = []
+ffi = []
