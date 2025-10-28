@@ -1,0 +1,11 @@
+{
+  "description": "Sample messages for BBS signature testing",
+  "messages": [
+    "Alice",
+    "30",
+    "New York",
+    "Engineer",
+    "alice@example.com"
+  ],
+  "header": "test-header-2024"
+}

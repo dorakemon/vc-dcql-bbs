@@ -1,0 +1,16 @@
+[package]
+name = "bbs"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+zkryptium = { version = "0.6.0", default-features = false, features = ["bbsplus"] }
+serde.workspace = true
+serde_json.workspace = true
+hex = "0.4"
+rand = "0.8"
+
+[dev-dependencies]
+serde_json.workspace = true

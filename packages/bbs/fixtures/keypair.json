@@ -1,0 +1,6 @@
+{
+  "description": "Sample BBS keypair for testing",
+  "key_material": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+  "secret_key": "Sample secret key will be generated",
+  "public_key": "Sample public key will be generated"
+}

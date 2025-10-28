@@ -1,6 +1,7 @@
 [workspace]
 members = [
     "packages/json-path-flatten",
+    "packages/bbs",
 ]
 resolver = "2"
 

@@ -1,0 +1,12 @@
+{
+  "description": "BBS signature test case",
+  "messages": [
+    "Alice",
+    "30",
+    "New York"
+  ],
+  "header": "test-header-2024",
+  "signature": "Generated during test",
+  "public_key": "Generated during test",
+  "secret_key": "Generated during test"
+}

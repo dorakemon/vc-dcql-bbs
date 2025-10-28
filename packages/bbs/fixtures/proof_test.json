@@ -1,0 +1,15 @@
+{
+  "description": "BBS selective disclosure proof test case",
+  "messages": [
+    "Alice",
+    "30",
+    "New York"
+  ],
+  "disclosed_indexes": [0, 2],
+  "disclosed_messages": [
+    "Alice",
+    "New York"
+  ],
+  "header": "test-header-2024",
+  "nonce": "test-nonce-123456"
+}
