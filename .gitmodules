@@ -4,3 +4,6 @@
 [submodule "submodules/did-key.js"]
 	path = submodules/did-key.js
 	url = https://github.com/transmute-industries/did-key.js.git
+[submodule "submodules/dcql-ts"]
+	path = submodules/dcql-ts
+	url = https://github.com/openwallet-foundation-labs/dcql-ts.git
