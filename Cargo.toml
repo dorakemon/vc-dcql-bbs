@@ -3,6 +3,7 @@ members = [
     "packages/json-path-flatten",
     "packages/bbs",
     "packages/did-key-bls12381",
+    "packages/vc",
 ]
 resolver = "2"
 

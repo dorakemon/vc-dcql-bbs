@@ -5,7 +5,10 @@
     "https://schema.org/"
   ],
   "id": "http://example.org/credentials/city/1",
-  "type": "VerifiableCredential",
+  "type": [
+    "VerifiableCredential",
+    "PlaceInfo"
+  ],
   "issuer": "did:example:issuer1",
   "issuanceDate": "2023-01-01T00:00:00Z",
   "expirationDate": "2026-01-01T00:00:00Z",

@@ -1,0 +1,18 @@
+[package]
+name = "vc"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+json-path-flatten = { path = "../json-path-flatten" }
+bbs = { path = "../bbs" }
+did-key-bls12381 = { path = "../did-key-bls12381" }
+hex = "0.4"
+chrono = { version = "0.4", features = ["serde"] }
+
+[dev-dependencies]
+serde_json.workspace = true
