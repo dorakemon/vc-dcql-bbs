@@ -1,0 +1,16 @@
+[package]
+name = "did-key-bls12381"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+hex = "0.4"
+bs58 = "0.5"
+
+[dev-dependencies]
+base64 = "0.22"
+serde.workspace = true
+serde_json.workspace = true
+bbs = { path = "../bbs" }
