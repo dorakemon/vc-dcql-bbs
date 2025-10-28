@@ -1,0 +1,3 @@
+[submodule "submodules/zkryptium"]
+	path = submodules/zkryptium
+	url = https://github.com/Cybersecurity-LINKS/zkryptium.git
