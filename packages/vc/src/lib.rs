@@ -1,12 +1,12 @@
 //! # vc - Verifiable Credentials with BBS Signatures
 //!
 //! This library provides functionality for creating and verifying Verifiable Credentials
-//! using BBS+ signatures with Data Integrity Proofs.
+//! using BBS signatures with Data Integrity Proofs.
 //!
 //! ## Features
 //!
-//! - Sign Verifiable Credentials using BBS+ signatures
-//! - Verify BBS+ signed Verifiable Credentials
+//! - Sign Verifiable Credentials using BBS signatures
+//! - Verify BBS signed Verifiable Credentials
 //! - Support for did:key format for public keys
 //! - JSON Path flattening for message preparation
 //!
@@ -90,7 +90,7 @@ pub struct DataIntegrityProof {
     pub created: String,
 }
 
-/// Sign a Verifiable Credential with BBS+ signature
+/// Sign a Verifiable Credential with BBS signature
 ///
 /// # Arguments
 ///
@@ -175,7 +175,7 @@ pub fn sign_credential(
     serde_json::to_string_pretty(&vc).map_err(Error::from)
 }
 
-/// Verify a BBS+ signed Verifiable Credential
+/// Verify a BBS signed Verifiable Credential
 ///
 /// # Arguments
 ///

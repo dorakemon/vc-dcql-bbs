@@ -1,0 +1,28 @@
+{
+  "@context": [
+    "https://www.w3.org/2018/credentials/v1",
+    "https://www.w3.org/ns/data-integrity/v1",
+    "https://schema.org/"
+  ],
+  "proof": {
+    "challenge": "verifierChallenge",
+    "created": "2025-10-28T02:30:09.012Z",
+    "cryptosuite": "bbs-2025-dorakemon",
+    "proofPurpose": "authentication",
+    "proofValue": "z814d81edeabbc4bc123ff43d1d32f92aeac06e6ebf8bce7493e6ded943374fcd5100a85cef519d59f1303a01023844fa9770953d03c58fd1979ee65ae9ebc66877fdfb7ebee8ddfe8e1552836abff7080c58705b139202c22820d23af52a44acad5d7a2fb973d5a333cd0356dd1bbcf38fd5f850aeb5351c259e2e1dd65e3507979df4f827832af3aad71cc3c222668121c58c46198b526f426d9b3392e22036551c2e921ffcd66ef4c63355093132333ef4fba236be8c6de152fea93f223fd00780ae5f128e3dc009286fd5524e7c144e10ceaf856fe3c7fece1f35461730efb31ade9d0f31a7a6ee4af0aebac007300dcdc9106075f3a55364072a74f48148d7b25d1c28ad07321f79a9092263c1cd2f3f41fdaeb6d42d5f9c1f857f3c4707c5cacd5acba6f318365294ab7c46c8550697669b380863584dc5796d0afc729a31936a361cd66002cc13819bbf89facf535eb8e3820ddc7614de374e76dee8f9096682b616ca81fb1f46cf115eaa22d0502f665a999ea7b38bfed6d4e8efead5c2c10b0e62caa8a1e516936877909d2503f6a57ed1664f762c587c99b406ae2325342dcf4c9411eb4ec6a599c1e3dc0622a5c8e8b9819c7f8efd74f3a12f78686608eb2e0835c5fc2e748bc9df0fac9d47b4dfdf47ef72489f2a7dc6a282699f2b4e5e375e71eb78c8581664814dee1f34ce6923aea07c9490a814f6efa30a9b5202dd3fe7da66c010e716826e2d3cf23592c506c029022ba98587a570a4652d707469663f6b26869febf9faaddb2b186925f979b1552ee83acf2498d287aec7dbb560eb008625f2cc8498c3434376633bc431997ddc8fb60dd7c94d983f859652cd94f0b3ee6081ffb8c364bd06cc082d7193b5a43a50dbd07c4b366237eec53c1b8b98e1f04e9722dd5e8c91cf904f",
+    "type": "DataIntegrityProof"
+  },
+  "type": "VerifiablePresentation",
+  "verifiableCredential": {
+    "credentialSubject": {
+      "maximumAttendeeCapacity": 10000
+    },
+    "proof": {
+      "created": "2025-10-28T01:48:59Z",
+      "cryptosuite": "bbs-2025-dorakemon",
+      "proofPurpose": "assertionMethod",
+      "type": "DataIntegrityProof",
+      "verificationMethod": "did:key:zUC73krbmP1VnBehjqxNDF7xfwgeGztU6EfqeGFMw7THzYrurSAGFLm5ZF9CXJcycejKMWcRQPxgVKbBc7YdVAezs7JDxgjPoMUb4oRxG8yo5ZkbvroaQbKa66QEGXK7RmVP7YG"
+    }
+  }
+}

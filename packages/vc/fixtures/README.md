@@ -1,10 +1,10 @@
 # VC Fixtures
 
-This directory contains example Verifiable Credentials signed with BBS+ signatures.
+This directory contains example Verifiable Credentials signed with BBS signatures.
 
 ## Files
 
-- `signed-credential.json`: Example of a signed Verifiable Credential with Data Integrity Proof using BBS+ signature
+- `signed-credential.json`: Example of a signed Verifiable Credential with Data Integrity Proof using BBS signature
 
 ## Structure
 
@@ -21,7 +21,7 @@ A signed VC contains:
   - `cryptosuite`: "bbs-2025-dorakemon"
   - `verificationMethod`: did:key format public key
   - `proofPurpose`: "assertionMethod"
-  - `proofValue`: The BBS+ signature (multibase encoded)
+  - `proofValue`: The BBS signature (multibase encoded)
   - `created`: Timestamp when the proof was created
 
 ## Usage

@@ -4,6 +4,7 @@ members = [
     "packages/bbs",
     "packages/did-key-bls12381",
     "packages/vc",
+    "packages/vp-dcql",
 ]
 resolver = "2"
 

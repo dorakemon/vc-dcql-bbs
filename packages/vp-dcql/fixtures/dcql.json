@@ -1,0 +1,22 @@
+{
+  "credentials": [
+    {
+      "id": "location_credential",
+      "format": "ldp_vc",
+      "meta": {
+        "type_values": [
+          "VerifiableCredential",
+          "PlaceInfo"
+        ]
+      },
+      "claims": [
+        {
+          "path": [
+            "credentialSubject",
+            "maximumAttendeeCapacity"
+          ]
+        }
+      ]
+    }
+  ]
+}
