@@ -7,12 +7,12 @@ use std::os::raw::c_char;
 
 use crate::create_presentation;
 
-/// Create a Verifiable Presentation from DCQL query and signed VC (C FFI version)
+/// Create a Verifiable Presentation from DCQL query and signed VCs (C FFI version)
 ///
 /// # Arguments
 ///
 /// * `dcql_query` - DCQL query as C string
-/// * `signed_credential` - Signed VC as C string
+/// * `signed_credentials` - Array of signed VCs as C string (JSON array format)
 /// * `challenge` - Optional challenge as C string (can be null)
 ///
 /// # Returns
@@ -22,17 +22,18 @@ use crate::create_presentation;
 ///
 /// # Safety
 ///
-/// - `dcql_query` and `signed_credential` must be valid null-terminated UTF-8 C strings
+/// - `dcql_query` and `signed_credentials` must be valid null-terminated UTF-8 C strings
+/// - `signed_credentials` must be a JSON array (e.g., "[{...}, {...}]")
 /// - `challenge` can be null
 /// - Returned pointer must be freed with `vp_dcql_free_string`
 #[no_mangle]
 pub unsafe extern "C" fn vp_dcql_create_presentation(
     dcql_query: *const c_char,
-    signed_credential: *const c_char,
+    signed_credentials: *const c_char,
     challenge: *const c_char,
 ) -> *mut c_char {
     // Validate input pointers
-    if dcql_query.is_null() || signed_credential.is_null() {
+    if dcql_query.is_null() || signed_credentials.is_null() {
         let err = CString::new("ERROR: Null pointer provided").unwrap();
         return err.into_raw();
     }
@@ -46,10 +47,10 @@ pub unsafe extern "C" fn vp_dcql_create_presentation(
         }
     };
 
-    let vc_str = match CStr::from_ptr(signed_credential).to_str() {
+    let vcs_str = match CStr::from_ptr(signed_credentials).to_str() {
         Ok(s) => s,
         Err(_) => {
-            let err = CString::new("ERROR: Invalid UTF-8 in signed_credential").unwrap();
+            let err = CString::new("ERROR: Invalid UTF-8 in signed_credentials").unwrap();
             return err.into_raw();
         }
     };
@@ -67,7 +68,7 @@ pub unsafe extern "C" fn vp_dcql_create_presentation(
     };
 
     // Call the actual Rust function
-    match create_presentation(dcql_str, vc_str, challenge_opt) {
+    match create_presentation(dcql_str, vcs_str, challenge_opt) {
         Ok(vp_json) => {
             // Return success result
             CString::new(vp_json).unwrap().into_raw()

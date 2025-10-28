@@ -7,13 +7,14 @@ fn test_create_presentation_with_selective_disclosure() {
     // Load DCQL query from fixture
     let dcql_query = include_str!("../fixtures/dcql.json");
 
-    // Load signed VC from fixture
+    // Load signed VC from fixture and wrap in array
     let signed_vc = include_str!("../fixtures/vc.json");
+    let signed_vcs = format!("[{}]", signed_vc);
 
     // Create presentation with challenge
     let vp_json = create_presentation(
         dcql_query,
-        signed_vc,
+        &signed_vcs,
         Some("verifierChallenge")
     ).expect("Failed to create presentation");
 
@@ -80,8 +81,8 @@ fn test_create_presentation_type_mismatch() {
     // DCQL query requesting PlaceInfo type
     let dcql_query = include_str!("../fixtures/dcql.json");
 
-    // VC with different type
-    let wrong_type_vc = r#"{
+    // VC with different type (wrapped in array)
+    let wrong_type_vcs = r#"[{
         "@context": ["https://www.w3.org/2018/credentials/v1"],
         "type": ["VerifiableCredential", "DifferentType"],
         "credentialSubject": {
@@ -94,10 +95,10 @@ fn test_create_presentation_type_mismatch() {
             "proofValue": "z123",
             "created": "2025-01-01T00:00:00Z"
         }
-    }"#;
+    }]"#;
 
     // Should fail because types don't match
-    let result = create_presentation(dcql_query, wrong_type_vc, None);
+    let result = create_presentation(dcql_query, wrong_type_vcs, None);
     assert!(result.is_err());
 }
 
@@ -118,8 +119,9 @@ fn test_parse_dcql_multiple_claims() {
     }"#;
 
     let signed_vc = include_str!("../fixtures/vc.json");
+    let signed_vcs = format!("[{}]", signed_vc);
 
-    let vp_json = create_presentation(dcql_query, signed_vc, None)
+    let vp_json = create_presentation(dcql_query, &signed_vcs, None)
         .expect("Failed to create presentation");
 
     let vp: Value = serde_json::from_str(&vp_json).unwrap();
@@ -132,4 +134,67 @@ fn test_parse_dcql_multiple_claims() {
 
     println!("VP with multiple claims:");
     println!("{}", serde_json::to_string_pretty(&vp).unwrap());
+}
+
+#[test]
+fn test_multiple_vcs_type_matching() {
+    // DCQL query requesting PlaceInfo type
+    let dcql_query = include_str!("../fixtures/dcql.json");
+
+    // Multiple VCs with different types
+    let signed_vc_place_info = include_str!("../fixtures/vc.json");
+    let multiple_vcs = format!(r#"[
+        {{
+            "@context": ["https://www.w3.org/2018/credentials/v1"],
+            "type": ["VerifiableCredential", "DifferentType"],
+            "credentialSubject": {{
+                "id": "did:example:subject1"
+            }},
+            "proof": {{
+                "type": "DataIntegrityProof",
+                "cryptosuite": "bbs-2025-dorakemon",
+                "verificationMethod": "did:key:z...",
+                "proofValue": "z123",
+                "created": "2025-01-01T00:00:00Z",
+                "proofPurpose": "assertionMethod"
+            }}
+        }},
+        {},
+        {{
+            "@context": ["https://www.w3.org/2018/credentials/v1"],
+            "type": ["VerifiableCredential", "AnotherType"],
+            "credentialSubject": {{
+                "id": "did:example:subject2"
+            }},
+            "proof": {{
+                "type": "DataIntegrityProof",
+                "cryptosuite": "bbs-2025-dorakemon",
+                "verificationMethod": "did:key:z...",
+                "proofValue": "z456",
+                "created": "2025-01-01T00:00:00Z",
+                "proofPurpose": "assertionMethod"
+            }}
+        }}
+    ]"#, signed_vc_place_info);
+
+    // Should succeed by matching the PlaceInfo credential
+    let vp_json = create_presentation(dcql_query, &multiple_vcs, Some("challenge"))
+        .expect("Failed to create presentation");
+
+    let vp: Value = serde_json::from_str(&vp_json).unwrap();
+
+    println!("VP created from multiple VCs:");
+    println!("{}", serde_json::to_string_pretty(&vp).unwrap());
+
+    // Verify the correct credential was selected
+    let derived_vc = &vp["verifiableCredential"];
+
+    // Check if the derived VC contains the expected field from PlaceInfo credential
+    let credential_subject = &derived_vc["credentialSubject"];
+    assert!(credential_subject.get("maximumAttendeeCapacity").is_some(),
+            "Expected maximumAttendeeCapacity from PlaceInfo credential");
+
+    // Verify the VP was created successfully
+    assert!(vp.get("proof").is_some());
+    assert_eq!(vp["type"], "VerifiablePresentation");
 }

@@ -4,6 +4,8 @@ Generate Verifiable Presentations from DCQL queries with BBS selective disclosur
 
 ## Usage
 
+This library accepts **multiple VCs as an array** and automatically selects matching credentials based on the DCQL query's `type_values`.
+
 ```rust
 use vp_dcql::create_presentation;
 
@@ -20,14 +22,27 @@ let dcql_query = r#"{
   }]
 }"#;
 
-let signed_vc = r#"{...}"#; // BBS signed credential
+// Array of signed VCs - the function will match by type
+let signed_vcs = r#"[
+  {...},  // PlaceInfo credential
+  {...}   // Other credential
+]"#;
 
 let vp = create_presentation(
     dcql_query,
-    signed_vc,
+    signed_vcs,
     Some("verifierChallenge")
 ).unwrap();
 ```
+
+### Credential Matching
+
+- The function accepts an **array of VCs** (even if you have only one VC, wrap it in an array)
+- For each credential query in the DCQL, it searches through the VCs to find a match based on:
+  - `format` (e.g., "ldp_vc")
+  - `type_values` (e.g., ["VerifiableCredential", "PlaceInfo"])
+- The first matching VC for each query is used
+- If no match is found for any query, an error is returned
 
 ## See Also
 

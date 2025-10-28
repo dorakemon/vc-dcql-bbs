@@ -28,12 +28,12 @@
 //!   }]
 //! }"#;
 //!
-//! // signed_vc should be a valid BBS signed credential
-//! let signed_vc = "..."; // Signed VC JSON
+//! // signed_vcs should be an array of BBS signed credentials
+//! let signed_vcs = r#"[{...}, {...}]"#; // Array of signed VCs
 //!
 //! let vp = create_presentation(
 //!     dcql_query,
-//!     signed_vc,
+//!     signed_vcs,
 //!     Some("verifierChallenge")
 //! ).unwrap();
 //! ```
@@ -57,12 +57,12 @@ use proof::create_derived_credential;
 use serde_json::Value;
 use vp::VpProof as VpProofStruct;
 
-/// Create a Verifiable Presentation from a DCQL query and signed VC
+/// Create a Verifiable Presentation from a DCQL query and signed VCs
 ///
 /// # Arguments
 ///
 /// * `dcql_query` - DCQL query as JSON string
-/// * `signed_credential` - Signed VC as JSON string
+/// * `signed_credentials` - Array of signed VCs as JSON string
 /// * `challenge` - Optional challenge for the presentation
 ///
 /// # Returns
@@ -83,33 +83,72 @@ use vp::VpProof as VpProofStruct;
 ///   }]
 /// }"#;
 ///
-/// let vc = "..."; // Signed VC JSON
-/// let vp = create_presentation(dcql, vc, Some("verifierChallenge")).unwrap();
+/// let vcs = r#"[{...}, {...}]"#; // Array of signed VCs
+/// let vp = create_presentation(dcql, vcs, Some("verifierChallenge")).unwrap();
 /// ```
 pub fn create_presentation(
     dcql_query: &str,
-    signed_credential: &str,
+    signed_credentials: &str,
     challenge: Option<&str>,
 ) -> Result<String, Error> {
     // Parse DCQL query
     let query: DcqlQuery = serde_json::from_str(dcql_query)?;
 
-    // Parse signed credential
-    let vc: Value = serde_json::from_str(signed_credential)?;
+    // Parse signed credentials
+    let vcs: Vec<Value> = serde_json::from_str(signed_credentials)?;
 
-    // Find matching credential query
-    let credential_query = query.credentials.first()
-        .ok_or_else(|| Error::QueryError("No credential queries found".to_string()))?;
-
-    // Check if credential matches the query
-    if !matches_credential(&vc, credential_query)? {
+    if vcs.is_empty() {
         return Err(Error::NoMatchingCredential(
-            "Credential does not match DCQL query".to_string()
+            "No credentials provided".to_string()
         ));
     }
 
-    // Create derived credential with selective disclosure
-    let (derived_vc, derived_proof_value) = create_derived_credential(&vc, credential_query, challenge)?;
+    // Process each credential query and find matching VCs
+    let mut derived_vcs = Vec::new();
+    let mut all_proof_values = Vec::new();
+    let mut contexts = Vec::new();
+
+    for credential_query in &query.credentials {
+        // Find matching VC for this query
+        let mut found_match = false;
+        for vc in &vcs {
+            if matches_credential(vc, credential_query)? {
+                // Create derived credential with selective disclosure
+                let (derived_vc, derived_proof_value) =
+                    create_derived_credential(vc, credential_query, challenge)?;
+
+                // Extract context from original VC
+                if let Some(ctx) = vc.get("@context").and_then(|c| c.as_array()) {
+                    for c in ctx {
+                        if let Some(s) = c.as_str() {
+                            if !contexts.contains(&s.to_string()) {
+                                contexts.push(s.to_string());
+                            }
+                        }
+                    }
+                }
+
+                derived_vcs.push(derived_vc);
+                all_proof_values.push(derived_proof_value);
+                found_match = true;
+                break; // Use the first matching VC for this query
+            }
+        }
+
+        if !found_match {
+            return Err(Error::NoMatchingCredential(
+                format!("No credential matches query with id: {}", credential_query.id)
+            ));
+        }
+    }
+
+    // Ensure we have at least the base context
+    if contexts.is_empty() {
+        contexts.push("https://www.w3.org/2018/credentials/v1".to_string());
+    }
+
+    // Combine all proof values for VP-level proof
+    let combined_proof_value = all_proof_values.join("");
 
     // Create VP-level proof
     let vp_proof = VpProofStruct {
@@ -118,21 +157,22 @@ pub fn create_presentation(
         challenge: challenge.map(|s| s.to_string()),
         cryptosuite: "bbs-2025-dorakemon".to_string(),
         proof_purpose: "authentication".to_string(),
-        proof_value: derived_proof_value,
+        proof_value: combined_proof_value,
     };
 
-    // Extract context from original VC
-    let vc_context = vc.get("@context")
-        .and_then(|c| c.as_array())
-        .map(|arr| arr.iter().filter_map(|v| v.as_str().map(String::from)).collect())
-        .unwrap_or_else(|| vec!["https://www.w3.org/2018/credentials/v1".to_string()]);
+    // Create verifiableCredential value (single object if one credential, array if multiple)
+    let verifiable_credential = if derived_vcs.len() == 1 {
+        derived_vcs.into_iter().next().unwrap()
+    } else {
+        Value::Array(derived_vcs)
+    };
 
     // Create VP
     let vp = VerifiablePresentation {
-        context: vc_context,
+        context: contexts,
         vp_type: "VerifiablePresentation".to_string(),
         proof: Some(vp_proof),
-        verifiable_credential: derived_vc,
+        verifiable_credential,
     };
 
     serde_json::to_string_pretty(&vp).map_err(Error::from)
